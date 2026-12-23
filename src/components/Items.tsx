@@ -34,10 +34,10 @@ export function ItemsEditor({ list, set }: { list: Item[]; set: (l: Item[]) => v
     {!list.length ? <p className="rounded-lg bg-sunk px-4 py-5 text-center text-mute">{t('cart_empty')}</p> : <ul className="divide-y divide-line rounded-xl border border-line">
       {list.map(i => { const sv = cat.services.find(x => x.id === i.service_id) ?? i.svc, g = cat.garments.find(x => x.id === i.garment_id) ?? i.gar; return <li key={i.key} className="p-3">
         <div className="flex items-start gap-2"><div className="min-w-0 flex-1"><b>{g ? (g.name_ku ? nm(g) : nj(g as never)) : t('general_item')}</b> <span className="text-mute">{sv?.name_ku ? nm(sv) : nj(sv as never)}</span>{!unit(i) && <> <Badge tone="warn">{t('not_priced')}</Badge></>}</div><b className="whitespace-nowrap">{money(unit(i) * i.qty)}</b><IconBtn label={t('delete')} className="-my-2 text-bad" onClick={() => set(list.filter(x => x.key !== i.key))}><Trash2 size={18} /></IconBtn></div>
-        <div className="mt-1.5 flex items-center gap-2">
+        <div className="mt-1.5 flex flex-wrap items-center gap-2">
           <div className="flex flex-none items-center rounded-lg border border-line" dir="ltr"><IconBtn label="-" onClick={() => i.qty > 1 && up(i.key, { qty: i.qty - 1 })}><Minus size={17} /></IconBtn><input className="num w-11 bg-transparent text-center font-bold" inputMode="decimal" aria-label={t('qty')} defaultValue={qtyf(i.qty)} key={i.qty} onBlur={e => { const q = parseNum(e.target.value); if (q > 0 && q <= 10000) up(i.key, { qty: q }); else e.target.value = qtyf(i.qty) }} /><IconBtn label="+" onClick={() => up(i.key, { qty: i.qty + 1 })}><Plus size={17} /></IconBtn></div>
-          <Text value={i.note} onChange={v => up(i.key, { note: v })} placeholder={t('item_note')} aria-label={t('note')} maxLength={500} />
-          {may && <NumIn className="!w-28 flex-none" value={i.override ?? String(i.price)} onChange={v => up(i.key, { override: v })} aria-label={t('unit_price')} />}
+          <Text value={i.note} onChange={v => up(i.key, { note: v })} placeholder={t('item_note')} aria-label={t('note')} maxLength={500} className="max-sm:order-last max-sm:basis-full sm:flex-1" />
+          {may && <NumIn className="!w-28 flex-none max-sm:ms-auto" value={i.override ?? String(i.price)} onChange={v => up(i.key, { override: v })} aria-label={t('unit_price')} />}
         </div></li> })}
     </ul>}
   </div>
