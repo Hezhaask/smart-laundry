@@ -1,0 +1,30 @@
+name: Test
+on: { push: { branches: [main] }, pull_request: {} }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ['5433:5432']
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 20
+    env: { PGHOST: localhost, PGPORT: '5433', STACK: /tmp/stack }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Download Supabase Auth and PostgREST
+        run: |
+          mkdir -p $STACK && cd $STACK
+          curl -fsSL https://github.com/supabase/auth/releases/download/v2.185.0/auth-v2.185.0-x86.tar.gz | tar xz
+          curl -fsSL https://github.com/PostgREST/postgrest/releases/download/v12.2.8/postgrest-v12.2.8-linux-static-x86-64.tar.xz | tar xJ
+      - name: Database, roles and accounting
+        run: |
+          node tests/stack/gateway.mjs & sleep 1
+          bash tests/stack/reset.sh && node --test tests/db.test.mjs
+      - name: WhatsApp and staff functions
+        run: bash tests/stack/reset.sh && bash tests/stack/functions.sh && node --test tests/functions.test.mjs

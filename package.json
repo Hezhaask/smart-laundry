@@ -1,0 +1,42 @@
+{
+  "name": "smart-laundry",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit",
+    "test:db": "node --test tests/db.test.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "setup:sql": "node scripts/build-setup-sql.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/noto-sans-arabic": "^5.3.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "@tanstack/react-query": "^5.108.9",
+    "html2canvas-pro": "^2.6.9",
+    "jspdf": "^4.2.1",
+    "jsqr": "^1.4.0",
+    "lucide-react": "^1.96.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "recharts": "^3.11.3",
+    "write-excel-file": "^4.1.23"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright": "1.61",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5"
+  }
+}

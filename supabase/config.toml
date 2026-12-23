@@ -1,0 +1,18 @@
+project_id = "smart-laundry"
+
+[auth]
+enable_signup = false # staff accounts are created by the owner, never by self sign-up
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = false
+
+# These functions verify the caller themselves (session + role, cron secret, or Meta's signature).
+[functions.admin-users]
+verify_jwt = false
+[functions.whatsapp-send]
+verify_jwt = false
+[functions.dispatch]
+verify_jwt = false
+[functions.whatsapp-webhook]
+verify_jwt = false

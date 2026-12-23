@@ -1,0 +1,33 @@
+import { useState } from 'react'
+import { Pencil, Plus, Shirt, Trash2 } from 'lucide-react'
+import { run, sb, useAct, useCatalogue, type Row } from '../lib/db'
+import { money, parseNum } from '../lib/format'
+import { nm, t, tk } from '../lib/i18n'
+import { Area, Badge, Btn, Chips, ConfirmModal, Empty, Field, FormModal, IconBtn, NumIn, Page, Select, State, Text, Toggle } from '../components/ui'
+const CATS = ['wash', 'dry_clean', 'iron', 'steam_iron', 'household', 'special', 'other']
+const Names = ({ f, set }: { f: Row; set: (r: Row) => void }) => <><Field label={t('name_ku')}><Text dir="rtl" value={f.name_ku} onChange={v => set({ ...f, name_ku: v })} /></Field><div className="grid grid-cols-2 gap-3"><Field label={t('name_ar')}><Text dir="rtl" value={f.name_ar} onChange={v => set({ ...f, name_ar: v })} /></Field><Field label={t('name_en')}><Text dir="ltr" value={f.name_en} onChange={v => set({ ...f, name_en: v })} /></Field></div></>
+export { Names }
+function ServiceForm({ s, garments, prices, onClose }: { s?: Row; garments: Row[]; prices: Row[]; onClose: () => void }) {
+  const [f, set] = useState<Row>({ name_ku: '', name_ar: '', name_en: '', category: 'wash', description: '', active: true, sort: 100, ...s, price: s ? String(+s.price) : '', processing_hours: String(s?.processing_hours ?? 48) }), [pg, setPg] = useState<Record<string, string>>(() => Object.fromEntries(prices.filter(p => p.service_id === s?.id).map(p => [p.garment_id, String(+p.price)])))
+  const save = useAct<void, unknown>(async () => {
+    const row = { name_ku: f.name_ku.trim(), name_ar: f.name_ar, name_en: f.name_en, category: f.category, description: f.description, active: f.active, sort: f.sort, price: parseNum(f.price) || 0, processing_hours: parseNum(f.processing_hours) || 48 }
+    const id = s?.id ?? (await run<Row>(sb.from('services').insert(row).select('id').single())).id; if (s) await run(sb.from('services').update(row).eq('id', id))
+    const keep = Object.entries(pg).filter(([, v]) => !Number.isNaN(parseNum(v))).map(([g, v]) => ({ service_id: id, garment_id: g, price: parseNum(v) }))
+    if (keep.length) await run(sb.from('service_prices').upsert(keep)); const gone = prices.filter(p => p.service_id === id && !keep.some(k => k.garment_id === p.garment_id)).map(p => p.garment_id); if (gone.length) await run(sb.from('service_prices').delete().eq('service_id', id).in('garment_id', gone))
+  }, { onOk: onClose })
+  return <FormModal wide title={s ? nm(s) : t('new_service')} onClose={onClose} onSave={() => save.mutate()} busy={save.isPending} disabled={!f.name_ku.trim() || parseNum(f.price) < 0}><Names f={f} set={set} />
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3"><Field label={t('base_price')}><NumIn value={f.price} onChange={v => set({ ...f, price: v })} placeholder="0" /></Field><Field label={t('proc_hours')}><NumIn value={f.processing_hours} onChange={v => set({ ...f, processing_hours: v })} /></Field><Field label={t('category')}><Select value={f.category} onChange={v => set({ ...f, category: v })} options={CATS.map(c => [c, tk('c_', c)])} /></Field></div>
+    <div><h3 className="font-bold">{t('prices_by_garment')}</h3><p className="mb-2 text-sm text-mute">{t('base_hint')}</p><div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">{garments.filter(g => g.active).map(g => <label key={g.id} className="flex items-center gap-2"><span className="min-w-0 flex-1 text-sm leading-tight">{nm(g)}</span><NumIn className="!min-h-10 !w-24 !py-1" value={pg[g.id] ?? ''} placeholder={f.price || '0'} onChange={v => setPg({ ...pg, [g.id]: v })} /></label>)}</div></div>
+    <Field label={t('description')}><Area rows={2} value={f.description} onChange={v => set({ ...f, description: v })} /></Field><Toggle on={f.active} onChange={v => set({ ...f, active: v })} label={t('active')} /></FormModal>
+}
+function GarmentForm({ g, onClose }: { g?: Row; onClose: () => void }) {
+  const [f, set] = useState<Row>({ name_ku: '', name_ar: '', name_en: '', active: true, sort: 200, ...g }), row = { name_ku: f.name_ku.trim(), name_ar: f.name_ar, name_en: f.name_en, active: f.active, sort: f.sort }, save = useAct<void, unknown>(() => run(g ? sb.from('garments').update(row).eq('id', g.id) : sb.from('garments').insert(row)), { onOk: onClose })
+  return <FormModal title={g ? nm(g) : t('new_garment')} onClose={onClose} onSave={() => save.mutate()} busy={save.isPending} disabled={!f.name_ku.trim()}><Names f={f} set={set} /><Toggle on={f.active} onChange={v => set({ ...f, active: v })} label={t('active')} /></FormModal>
+}
+export function Services() {
+  const q = useCatalogue(), [tab, setTab] = useState<'services' | 'garments'>('services'), [ed, setEd] = useState<Row | 'new' | null>(null), [del, setDel] = useState<Row | null>(null), d = q.data, list = d?.[tab] ?? []
+  const rm = useAct<void, unknown>(() => run(sb.from(tab).delete().eq('id', del!.id)), { ok: 'done', onOk: () => setDel(null) })
+  return <Page title={t('services')} actions={<Btn onClick={() => setEd('new')}><Plus size={19} />{t(tab === 'services' ? 'new_service' : 'new_garment')}</Btn>}><div className="mb-3"><Chips label={t('services')} value={tab} onChange={setTab} options={[['services', t('services')], ['garments', t('garments')]]} /></div>
+    <State q={q}>{!list.length ? <Empty icon={Shirt} text={t('no_match')} /> : <ul className="panel divide-y divide-line">{list.map(x => { const own = d!.prices.filter(p => p.service_id === x.id).map(p => +p.price), all = [...(+x.price ? [+x.price] : []), ...own], lo = Math.min(...all), hi = Math.max(...all); return <li key={x.id} className="flex items-center gap-1 pe-2"><button className="min-w-0 flex-1 px-4 py-3 text-start" onClick={() => setEd(x)}><b>{nm(x)}</b> {!x.active && <Badge>{t('inactive')}</Badge>}{tab === 'services' && <span className="block text-sm text-mute">{tk('c_', x.category)} {x.description}</span>}</button>{tab === 'services' && (all.length ? <b>{lo === hi ? money(lo) : <>{money(lo).replace(/ .*/, '')} - {money(hi)}</>}</b> : <Badge tone="warn">{t('not_priced')}</Badge>)}<IconBtn label={`${t('edit')} ${nm(x)}`} onClick={() => setEd(x)}><Pencil size={18} /></IconBtn><IconBtn label={`${t('delete')} ${nm(x)}`} className="text-bad" onClick={() => setDel(x)}><Trash2 size={18} /></IconBtn></li> })}</ul>}</State>
+    {ed && d && (tab === 'services' ? <ServiceForm s={ed === 'new' ? undefined : ed} garments={d.garments} prices={d.prices} onClose={() => setEd(null)} /> : <GarmentForm g={ed === 'new' ? undefined : ed} onClose={() => setEd(null)} />)}{del && <ConfirmModal bad title={nm(del)} text={t('delete_q')} busy={rm.isPending} onClose={() => setDel(null)} onYes={() => rm.mutate()} />}</Page>
+}

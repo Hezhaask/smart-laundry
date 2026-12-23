@@ -1,0 +1,68 @@
+@import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
+:root {
+  --page: #f3f7f5; --surface: #ffffff; --sunk: #eaf1ed; --ink: #12241d; --mute: #56695f; --line: #d8e3dd;
+  --brand: #0b5d45; --brand-ink: #ffffff; --brand-soft: #dff0e8; --brand-text: #0b5d45; --gold: #a87914; --gold-soft: #f8f0dc;
+  --bad: #b42318; --bad-soft: #fdecea; --warn: #92500a; --warn-soft: #fdf0dc; --c1: #0f7a52; --c2: #b8860b;
+}
+.dark {
+  color-scheme: dark; --page: #0c1613; --surface: #13211c; --sunk: #1a2c25; --ink: #e6efea; --mute: #9db3a8; --line: #263b32;
+  --brand: #1c8461; --brand-ink: #ffffff; --brand-soft: #17382c; --brand-text: #7fd6b3; --gold: #ddb964; --gold-soft: #332b17;
+  --bad: #f2867b; --bad-soft: #3a1d1a; --warn: #f0b35e; --warn-soft: #38290f; --c1: #2fa577; --c2: #c08a24;
+}
+@theme inline {
+  --color-page: var(--page); --color-surface: var(--surface); --color-sunk: var(--sunk); --color-ink: var(--ink); --color-mute: var(--mute); --color-line: var(--line);
+  --color-brand: var(--brand); --color-brand-ink: var(--brand-ink); --color-brand-soft: var(--brand-soft); --color-brand-text: var(--brand-text);
+  --color-gold: var(--gold); --color-gold-soft: var(--gold-soft); --color-bad: var(--bad); --color-bad-soft: var(--bad-soft); --color-warn: var(--warn); --color-warn-soft: var(--warn-soft);
+  --font-sans: 'Noto Sans Arabic Variable', system-ui, sans-serif;
+}
+@layer base {
+  html { background: var(--page); color: var(--ink); -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-size: 15px; line-height: 1.65; margin: 0; -webkit-tap-highlight-color: transparent; }
+  button, a { touch-action: manipulation; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  input, select, textarea { font-size: 16px; }
+  .grid > *, .flex > main { min-width: 0; } /* long chip rows scroll inside their box instead of widening the page */
+  .num { font-variant-numeric: tabular-nums; unicode-bidi: isolate; }
+}
+@layer components {
+  .field { width: 100%; min-height: 46px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); padding: 9px 12px; color: var(--ink); }
+  .field:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+  .field:disabled { opacity: .6; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 18px; border-radius: 10px; font-weight: 600; border: 1px solid transparent; white-space: nowrap; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn-main { background: var(--brand); color: var(--brand-ink); }
+  .btn-line { background: var(--surface); border-color: var(--line); color: var(--ink); }
+  .btn-bad { background: var(--bad-soft); color: var(--bad); }
+  .btn-wa { background: #12764a; color: #fff; }
+  .btn-sm { min-height: 38px; padding: 5px 12px; font-size: 14px; }
+  .icon-btn { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; flex: none; color: var(--ink); }
+  .icon-btn:hover { background: var(--sunk); }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 5px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); white-space: nowrap; font-size: 14px; }
+  .chip[aria-pressed='true'], .chip[aria-selected='true'] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .tbl th { text-align: start; font-weight: 600; color: var(--mute); padding: 9px 12px; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  .tbl td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  /* The garment tag: the shape every order number wears. */
+  .tag { display: inline-flex; align-items: center; gap: 7px; padding: 2px 11px 2px 9px; font-weight: 700; background: var(--gold-soft); color: var(--ink); border-radius: 5px; clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 calc(100% - 8px), 0 8px); direction: ltr; font-variant-numeric: tabular-nums; }
+  .tag::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 1.5px var(--gold); }
+  /* The clothesline: stages of the shop hang from one rope. */
+  .rope { position: relative; display: flex; gap: 10px; overflow-x: auto; padding: 0 16px 8px; scrollbar-width: none; }
+  .rope::-webkit-scrollbar { display: none; }
+  .hang { position: relative; flex: 1 0 104px; padding-top: 26px; }
+  .hang::before { content: ''; position: absolute; top: 9px; inset-inline: -11px; height: 2px; background: var(--gold); }
+  .hang::after { content: ''; position: absolute; top: 1px; inset-inline-start: calc(50% - 4px); width: 8px; height: 30px; border-radius: 3px; background: var(--gold); }
+  .hang > * { display: block; width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 4px 4px 14px 14px; padding: 14px 8px 10px; text-align: center; }
+}
+#print-root { display: none; }
+@media print {
+  html, body { background: #fff !important; }
+  /* dialogs and toasts live beside #root, so hide everything except the receipt */
+  body > *:not(#print-root) { display: none !important; }
+  #print-root { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.recharts-surface:focus, .recharts-wrapper *:focus { outline: none; }
