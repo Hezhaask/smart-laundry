@@ -9,11 +9,11 @@ jobs:
         image: postgres:16
         env: { POSTGRES_HOST_AUTH_METHOD: trust }
         ports: ['5433:5432']
-        options: --health-cmd pg_isready --health-interval 3s --health-retries 20
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-retries 20
     env: { PGHOST: localhost, PGPORT: '5433', STACK: /tmp/stack }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run build

@@ -11,7 +11,7 @@ jobs:
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       REF: ${{ secrets.SUPABASE_PROJECT_REF }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: ready
         run: '[ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_DB_PASSWORD" ] && [ -n "$REF" ] && echo ok=1 >> "$GITHUB_OUTPUT" || echo "::notice::Supabase secrets are not set, skipping"'
       - if: steps.ready.outputs.ok
