@@ -39,6 +39,7 @@ Without credentials: one-tap chats with a prefilled message. The history shows "
 npm install
 cp .env.example .env.local   # fill in the two Supabase values
 npm run dev
+# .env.production holds the live site's public values. For a local production build, override them in .env.production.local
 ```
 
 | Command | Does |
